@@ -18,6 +18,14 @@ This project implements a **Privacy-First Data Pipeline** that keeps all sensiti
 * **Dynamic Transaction Auditor:** Live market valuation using `GOOGLEFINANCE` data streams tied to categorical bucketing (Core ETF, Growth ETF, Cash).
 * **Aggregate Exposure Engine:** Custom mathematical matrices calculating the exact weighted average of sector and country exposure across all combined holdings, preventing accidental over-concentration.
 
+### v2: Long-Term and Short-Term Views
+* **Overview tab:** KPI tiles (total value USD/HKD, P/L, XIRR, cash %, day P/L), an automatic alert list, and four look-through doughnuts (holdings, country, sector, region).
+* **Long-Term tab:** target weights with a rebalance band, buy-only allocation of new cash (no taxable sells), full rebalance trades, HHI / effective-number diversification metrics, and a per-holding risk table (1Y volatility, max drawdown, 3Y/5Y CAGR).
+* **Short-Term tab:** per-holding trend and momentum signals (SMA 50/200, RSI 14, ATR 14, 52-week range), an ATR-based position sizer, and closed-trade statistics (win rate, profit factor, expectancy).
+* **Automated allocation:** new holdings are picked up automatically, weights follow live market value, countries roll up to regions, uncovered weight shows as `Unclassified`, and a coverage check flags ETFs whose composition data is missing or stale. See [docs/ALLOCATION_REFRESH.md](docs/ALLOCATION_REFRESH.md).
+* **Accuracy fixes:** average-cost basis (partial sells no longer inflate cost), fees always reduce cash, per-ticker FX via `GOOGLEFINANCE("currency")`, 50 holding rows instead of 10, and holiday-safe period returns.
+* Full formula reference: [docs/FORMULAS.md](docs/FORMULAS.md). Formulas are kept as code in [tools/](tools/) and can be re-applied to a copy with `SHEET_ID=<id> python3 tools/build.py`.
+
 ## ⚠️ Scope & Limitations
 In alignment with data integrity principles and platform Terms of Service (ToS), this framework purposefully relies on a structured user-input model rather than brittle web-scraping scripts.
 * **ToS Compliance:** Respects data provider boundaries by utilizing only sanctioned native Google environment metrics.
@@ -31,10 +39,12 @@ Rather than overloading the portfolio dashboard with heavy, retrofitted technica
 * Set up dynamic TradingView alerts linked to webhooks (or mobile notifications) to signal structural portfolio rebalancing windows based on macro technical trends.
 
 ### 📉 2. Cash Drag & Automated Rebalancing Matrix
+*Status: target-vs-actual rebalancing with buy-only cash allocation shipped in v2 (Long-Term tab). The cash-drag model is still open.*
 * Design a predictive "Dry Powder" calculator that models the drag effect of uninvested cash against historical portfolio returns.
 * Build a target-vs-actual variance matrix that auto-calculates the exact fiat amount required to rebalance the portfolio back to target weights using fresh capital infusions, minimizing taxable selling events.
 
 ### 🛡️ 3. Portfolio Drawdown & Stress-Testing Simulator
+*Status: per-holding 1Y maximum drawdown and volatility shipped in v2. Historical stress scenarios are still open.*
 * Implement historical maximum drawdown (MDD) modeling based on historical asset variance data.
 * Build a static macro stress-test component allowing users to simulate how their current sector/regional concentrations would perform under historical market shocks (e.g., 2000 Dot-com crash, 2008 Financial Crisis, 2020 Liquidity Crunch).
 
